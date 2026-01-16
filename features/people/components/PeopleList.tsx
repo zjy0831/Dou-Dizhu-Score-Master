@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { ServiceType } from '../types';
 import { MOCK_PEOPLE } from '../data';
+import { Pagination } from '@/components/Pagination';
 
 type ScopeType = 'My' | 'Team' | 'Support';
 type TabType = 'All' | 'EOR' | 'GPOEmployees' | 'Contractors' | 'VisaApplicants';
@@ -30,6 +31,10 @@ export const PeopleList: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
   const locations = useMemo(() => Array.from(new Set(MOCK_PEOPLE.map(p => p.location))), []);
 
@@ -91,6 +96,10 @@ export const PeopleList: React.FC = () => {
     navigate(`/people/${id}`);
   };
 
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredPeople.length / pageSize);
+  const paginatedPeople = filteredPeople.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   // Render Functions
   const renderCategoryBadge = (category?: string) => {
     if (!category) return <span className="text-slate-300">—</span>;
@@ -122,27 +131,7 @@ export const PeopleList: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in pb-8">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">People</h2>
-          <p className="text-slate-500 text-sm mt-1">Manage your global workforce and candidates.</p>
-        </div>
-        <div className="flex gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-slate-600 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
-            <Download size={16} />
-            Export
-          </button>
-          <button 
-            onClick={handleCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
-          >
-            <Plus size={18} />
-            Add Person
-          </button>
-        </div>
-      </div>
-
+      
       {/* Navigation Tabs */}
       <div className="flex flex-col gap-4">
         {/* Unified Navigation Bar */}
@@ -217,18 +206,19 @@ export const PeopleList: React.FC = () => {
         )}
 
         {/* Search & Filter */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center justify-end">
-          <div className="relative w-full md:w-72">
-            <Search className="absolute left-3 top-0 bottom-0 my-auto text-slate-400" size={16} />
-            <Input
-              type="text"
-              placeholder="Search by name, email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4"
-            />
-          </div>
-          <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between">
+          <div className="flex flex-1 items-center gap-2 flex-wrap">
+            <div className="relative w-full md:w-72">
+              <Search className="absolute left-3 top-0 bottom-0 my-auto text-slate-400" size={16} />
+              <Input
+                type="text"
+                placeholder="Search by name, email..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-10 w-full"
+              />
+            </div>
+
             <select 
               className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
               value={locationFilter}
@@ -250,6 +240,20 @@ export const PeopleList: React.FC = () => {
               <option value="Inactive">Inactive</option>
               <option value="Terminated">Terminated</option>
             </select>
+          </div>
+
+          <div className="flex gap-3">
+            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-slate-600 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+              <Download size={16} />
+              Export
+            </button>
+            <button 
+              onClick={handleCreate}
+              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
+            >
+              <Plus size={18} />
+              Add Person
+            </button>
           </div>
         </div>
       </div>
@@ -322,8 +326,8 @@ export const PeopleList: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {filteredPeople.length > 0 ? (
-                filteredPeople.map((person) => (
+              {paginatedPeople.length > 0 ? (
+                paginatedPeople.map((person) => (
                   <tr 
                     key={person.id} 
                     onClick={() => handleRowClick(person.id)}
@@ -459,6 +463,12 @@ export const PeopleList: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          className="px-6 border-t border-gray-100"
+        />
       </div>
     </div>
   );

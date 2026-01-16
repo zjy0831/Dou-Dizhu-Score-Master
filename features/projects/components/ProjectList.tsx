@@ -35,6 +35,7 @@ import { useRole } from '@/contexts/RoleContext';
 import { format } from 'date-fns';
 
 import { ProjectStatusBadge } from './ProjectStatusBadge';
+import { Pagination } from '@/components/Pagination';
 
 // --- Custom Dropdown Component (since Radix is missing) ---
 interface ActionMenuProps {
@@ -213,18 +214,7 @@ export const ProjectList: React.FC = () => {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Projects</h2>
-          <p className="text-muted-foreground">Manage service instances and rule engines.</p>
-        </div>
-        {canCreateProject && (
-          <Button onClick={() => navigate('/projects/create')}>
-            <Plus className="mr-2 h-4 w-4" /> New Project
-          </Button>
-        )}
-      </div>
-
+      
       {isLeader && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
@@ -273,18 +263,18 @@ export const ProjectList: React.FC = () => {
          
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col gap-4 md:flex-row md:items-center justify-end mb-6">
-            <div className="relative w-full md:w-72">
-              <Search className="absolute left-3 top-0 bottom-0 my-auto h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Search projects, clients, or codes..." 
-                className="pl-9"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
+          <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between mb-6">
+            <div className="flex flex-1 items-center gap-2 flex-wrap">
+              <div className="relative w-full md:w-72">
+                <Search className="absolute left-3 top-0 bottom-0 my-auto h-4 w-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Search projects, clients, or codes..." 
+                  className="pl-9"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
             
-            <div className="flex gap-2 flex-wrap">
               <select 
                 className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 value={locationFilter}
@@ -328,22 +318,28 @@ export const ProjectList: React.FC = () => {
                 <option value="Archived">Archived</option>
               </select>
             </div>
+
+            {canCreateProject && (
+              <Button onClick={() => navigate('/projects/create')} className="bg-primary-600 hover:bg-primary-700 text-white">
+                <Plus className="mr-2 h-4 w-4" /> New Project
+              </Button>
+            )}
           </div>
 
           <div className="rounded-md border">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Project Code</TableHead>
-                  <TableHead>Project Name</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Service Type</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Entity</TableHead>
-                  <TableHead>People Count</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="min-w-[130px]">Project Code</TableHead>
+                  <TableHead className="min-w-[200px]">Project Name</TableHead>
+                  <TableHead className="min-w-[160px]">Client</TableHead>
+                  <TableHead className="min-w-[150px]">Service Type</TableHead>
+                  <TableHead className="min-w-[160px]">Location</TableHead>
+                  <TableHead className="min-w-[160px]">Entity</TableHead>
+                  <TableHead className="w-[120px]">People Count</TableHead>
+                  <TableHead className="w-[120px]">Status</TableHead>
+                  <TableHead className="w-[120px]">Created Date</TableHead>
+                  <TableHead className="w-[80px] text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -420,29 +416,11 @@ export const ProjectList: React.FC = () => {
           </div>
 
           {/* Pagination Controls */}
-          {totalPages > 1 && (
-             <div className="flex items-center justify-end space-x-2 py-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                >
-                  Previous
-                </Button>
-                <div className="text-sm text-muted-foreground">
-                    Page {currentPage} of {totalPages}
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                >
-                  Next
-                </Button>
-             </div>
-          )}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
         </CardContent>
       </Card>
     </div>

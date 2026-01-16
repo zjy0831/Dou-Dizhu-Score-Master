@@ -16,6 +16,7 @@ import { ClientStatus, ServiceType, Client } from '../types';
 import { Search, Filter, Plus, Globe, Briefcase, Calculator, Users, MoreHorizontal, Eye, Edit } from 'lucide-react';
 import { useRole } from '@/contexts/RoleContext';
 import { ClientLeaderDashboard } from './dashboard/ClientLeaderDashboard';
+import { Pagination } from '@/components/Pagination';
 
 interface ActionMenuProps {
   client: Client;
@@ -78,6 +79,10 @@ export const ClientList: React.FC = () => {
   const [serviceFilter, setServiceFilter] = useState<ServiceType | 'All'>('All');
   const [locationFilter, setLocationFilter] = useState<string>('All');
 
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+
   const locations = useMemo(() => Array.from(new Set(clients.map(c => c.companyLocation))), [clients]);
 
   const filteredClients = useMemo(() => {
@@ -91,6 +96,10 @@ export const ClientList: React.FC = () => {
       return matchesSearch && matchesStatus && matchesService && matchesLocation;
     });
   }, [clients, searchTerm, statusFilter, serviceFilter, locationFilter]);
+
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredClients.length / pageSize);
+  const paginatedClients = filteredClients.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const renderStatusBadge = (status: string) => {
     let colorClass = 'bg-gray-100 text-gray-700';
@@ -123,17 +132,7 @@ export const ClientList: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
-          <p className="text-muted-foreground">Manage your client organizations and their entities.</p>
-        </div>
-        <Button onClick={() => navigate('/clients/new')} className="gap-2">
-          <Plus className="w-4 h-4" />
-          New Client
-        </Button>
-      </div>
-
+      
       {isLeader && <ClientLeaderDashboard />}
 
       <Card>
@@ -142,18 +141,18 @@ export const ClientList: React.FC = () => {
           
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col gap-4 md:flex-row md:items-center justify-end mb-6">
-            <div className="relative w-full md:w-72">
-              <Search className="absolute left-3 top-0 bottom-0 my-auto h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Search clients or legal entities..." 
-                className="pl-9"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
+          <div className="flex flex-col gap-4 md:flex-row md:items-center justify-between mb-6">
+            <div className="flex flex-1 items-center gap-2 flex-wrap">
+              <div className="relative w-full md:w-72">
+                <Search className="absolute left-3 top-0 bottom-0 my-auto h-4 w-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Search clients or legal entities..." 
+                  className="pl-9"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
             
-            <div className="flex gap-2 flex-wrap">
               <select 
                 className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 value={locationFilter}
@@ -189,6 +188,11 @@ export const ClientList: React.FC = () => {
                 <option value="Terminated">Terminated</option>
               </select>
             </div>
+
+            <Button onClick={() => navigate('/clients/new')} className="gap-2 bg-primary-600 hover:bg-primary-700 text-white">
+              <Plus className="w-4 h-4" />
+              New Client
+            </Button>
           </div>
 
           <div className="rounded-md border">
@@ -206,7 +210,7 @@ export const ClientList: React.FC = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredClients.map((client) => (
+                {paginatedClients.map((client) => (
                   <TableRow 
                     key={client.id} 
                     className="cursor-pointer hover:bg-muted/50"
@@ -249,6 +253,12 @@ export const ClientList: React.FC = () => {
               </TableBody>
             </Table>
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
         </CardContent>
       </Card>
     </div>
